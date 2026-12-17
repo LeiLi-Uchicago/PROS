@@ -1,0 +1,27 @@
+Package: prosr
+Type: Package
+Title: R Interface to PROS Scalable Data Sketching
+Version: 0.1.0
+Authors@R: person("Lei", "Li", role = c("aut", "cre"), email = "lei.li@stjude.org")
+Description: An R interface, through 'reticulate', to the Python package
+    'pros-sketch' (Partitioned and Refined Oversampling Sketch). PROS selects
+    a small, diversity-preserving subset of rows from a large coordinate
+    matrix by oversampling candidates within partitions and refining them
+    globally. Functions are provided for plain matrices and for 'Seurat'
+    objects, so that sketches can be drawn directly from a dimensional
+    reduction such as PCA. Results are identical to those of the Python
+    package, which performs all computation.
+License: MIT + file LICENSE
+Encoding: UTF-8
+URL: https://github.com/LeiLi-Uchicago/PROS
+BugReports: https://github.com/LeiLi-Uchicago/PROS/issues
+Imports:
+    reticulate (>= 1.28)
+Suggests:
+    Matrix,
+    SeuratObject (>= 5.0.0),
+    Seurat (>= 5.0.0),
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

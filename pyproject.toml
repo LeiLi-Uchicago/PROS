@@ -49,6 +49,9 @@ geosketch = ["geosketch>=1.3"]
 scsampler = [
   "scsampler",
   "scanpy>=1.9",
+  # scsampler 1.0.2 fails with NumPy >= 2.4 (array assigned to a scalar
+  # element in uclab); remove once a fixed scsampler is released.
+  "numpy<2.4",
 ]
 dev = [
   "pytest>=8",
@@ -63,6 +66,7 @@ all = [
   "anndata>=0.9",
   "scanpy>=1.9",
   "scsampler",
+  "numpy<2.4",
   "pytest>=8",
   "ruff>=0.6",
   "mkdocs>=1.6",

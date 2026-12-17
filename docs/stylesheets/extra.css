@@ -1,0 +1,21 @@
+/* Match the documentation to the PROS logo and homepage */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0b6650;
+  --md-primary-fg-color--light: #2f8a72;
+  --md-primary-fg-color--dark: #04402f;
+  --md-accent-fg-color: #ee5a3a;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0b6650;
+  --md-primary-fg-color--dark: #04402f;
+  --md-accent-fg-color: #ff7a5c;
+  --md-typeset-a-color: #3cc79a;
+}
+
+/* Keep the dark-green logo visible on the green header */
+.md-header__button.md-logo img {
+  background: #fff;
+  border-radius: 50%;
+  padding: 2px;
+}

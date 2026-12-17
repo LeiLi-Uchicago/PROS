@@ -1,11 +1,29 @@
 site_name: PROS
 site_description: Partitioned and Refined Oversampling Sketches
+site_url: https://leili-uchicago.github.io/PROS/docs/
 repo_url: https://github.com/LeiLi-Uchicago/PROS
 theme:
   name: material
+  logo: assets/pros-logo.png
+  favicon: assets/pros-logo.png
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
   features:
     - navigation.sections
     - content.code.copy
+extra_css:
+  - stylesheets/extra.css
 nav:
   - Home: index.md
   - Installation: installation.md
@@ -14,4 +32,5 @@ nav:
   - Theory: theory.md
   - API: api.md
   - Examples: examples.md
+  - Project home: https://leili-uchicago.github.io/PROS/
 

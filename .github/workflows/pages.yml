@@ -1,0 +1,52 @@
+name: Deploy website
+
+# Builds the project website and publishes it with GitHub Pages:
+#   /        homepage/        (single-page project homepage)
+#   /docs/   docs/ + mkdocs.yml (MkDocs user guide and API)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "homepage/**"
+      - "docs/**"
+      - "mkdocs.yml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MkDocs
+        run: pip install "mkdocs>=1.6" "mkdocs-material>=9.5"
+      - name: Build documentation into /docs
+        run: mkdocs build --strict --site-dir _site/docs
+      - name: Add the homepage at the site root
+        run: cp -r homepage/. _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
