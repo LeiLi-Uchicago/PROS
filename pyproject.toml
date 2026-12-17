@@ -74,7 +74,9 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/LeiLi-Uchicago/PROS"
+Homepage = "https://leili-uchicago.github.io/PROS/"
+Documentation = "https://leili-uchicago.github.io/PROS/docs/"
+Source = "https://github.com/LeiLi-Uchicago/PROS"
 Issues = "https://github.com/LeiLi-Uchicago/PROS/issues"
 
 [tool.hatch.build.targets.wheel]

@@ -5,206 +5,182 @@
 
 <p align="center">
   <strong>Partitioned and Refined Oversampling Sketches</strong><br>
-  Partition. Sample. Refine.
+  Fast, diversity-preserving sketches of large datasets. Partition. Oversample. Refine.
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/pros-sketch/"><img src="https://img.shields.io/pypi/v/pros-sketch?color=17634c" alt="PyPI version"></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10 or newer"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-ef745e" alt="MIT license"></a>
+  <a href="https://pypi.org/project/pros-sketch/"><img src="https://img.shields.io/pypi/v/pros-sketch?color=0b6650" alt="PyPI version"></a>
+  <a href="https://leili-uchicago.github.io/PROS/docs/installation/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10 or newer"></a>
+  <a href="https://leili-uchicago.github.io/PROS/docs/r-seurat/"><img src="https://img.shields.io/badge/R-Seurat%20v5-276DC3" alt="R and Seurat v5"></a>
+  <a href="https://leili-uchicago.github.io/PROS/docs/"><img src="https://img.shields.io/badge/docs-online-ee5a3a" alt="Documentation"></a>
+  <a href="https://github.com/LeiLi-Uchicago/PROS/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LeiLi-Uchicago/PROS/main/docs/assets/pros-workflow.png" alt="PROS workflow: partition the dataset, oversample within each partition, pool candidates, and globally refine the final sketch" width="100%">
+  <a href="https://leili-uchicago.github.io/PROS/"><b>Website</b></a> ·
+  <a href="https://leili-uchicago.github.io/PROS/docs/"><b>Documentation</b></a> ·
+  <a href="https://leili-uchicago.github.io/PROS/docs/quickstart/"><b>Quickstart</b></a> ·
+  <a href="https://leili-uchicago.github.io/PROS/docs/r-seurat/"><b>R / Seurat</b></a> ·
+  <a href="https://github.com/LeiLi-Uchicago/PROS/issues"><b>Issues</b></a>
 </p>
 
-PROS selects a small,
-diversity-preserving subset of rows from a large real-valued coordinate matrix.
-It builds an oversampled candidate pool within partitions and performs one
-global refinement pass over that pool. The returned subset is represented by
-indices into the original matrix.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeiLi-Uchicago/PROS/main/docs/assets/pros-workflow.png" alt="PROS workflow: partition the data, oversample candidates within each block, pool them, and refine the sketch globally" width="100%">
+</p>
 
-The package is domain-agnostic. It can be used with reduced single-cell
-embeddings, as well as other feature matrices where Euclidean distance is a
-meaningful geometry.
+PROS picks a small, representative subset (a **sketch**) of the rows of a large
+data matrix, such as a few thousand cells out of millions, so that every part
+of the data, including rare populations, stays close to some selected row.
+
+Global sketching methods cover the data well but must look at every row;
+partitioned methods are fast but make final choices inside each block. PROS
+keeps the speed of partitioning and makes the local choices provisional:
+
+1. **Partition** the data into blocks.
+2. **Oversample** candidates within each block (by default 10 × the sketch size).
+3. **Refine** with one global selection over the pooled candidates only.
+
+PROS is a **framework**: the partitioner, budget allocation, local selection
+rule and global refinement rule are interchangeable, and global or blockwise
+versions of farthest-first traversal, scSampler and GeoSketch are special
+cases of it. It works on any real-valued matrix where Euclidean distance is
+meaningful, such as a PCA embedding of single-cell data.
 
 ## Installation
 
-PROS requires Python 3.10 or newer. Install from PyPI:
+**Python** (3.10 or later; depends only on NumPy, SciPy and scikit-learn):
 
 ```bash
 pip install pros-sketch
 ```
 
-The distribution name is `pros-sketch`; the Python import remains `pros`.
-To install a local checkout for development:
+Optional extras add AnnData input and the upstream scSampler and GeoSketch
+rules:
 
 ```bash
-python -m pip install -e .
+pip install "pros-sketch[adata,scsampler,geosketch]" "numpy<2.4"
 ```
 
-Optional AnnData support:
+> scSampler 1.0.2 does not run with NumPy 2.4 or later, hence `numpy<2.4`
+> (the `scsampler` extra sets it for you). The default rules and GeoSketch are
+> not affected.
 
-```bash
-python -m pip install -e ".[adata]"
+**R / Seurat** through the [`prosr`](https://github.com/LeiLi-Uchicago/PROS/tree/main/prosr) wrapper, which runs the same
+code, so results are identical:
+
+```r
+install.packages(c("reticulate", "remotes"))
+remotes::install_github("LeiLi-Uchicago/PROS", subdir = "prosr")
+
+library(prosr)
+pros_config()   # sets up Python automatically (reticulate >= 1.41)
 ```
 
-For native GeoSketch selection and refinement, install the optional dependency
-from this checkout:
-
-```bash
-python -m pip install -e ".[geosketch]"
-```
-
-For testing and linting:
-
-```bash
-python -m pip install -e ".[dev]"
-```
+See the [installation guide](https://leili-uchicago.github.io/PROS/docs/installation/)
+for details.
 
 ## Quick start
 
 ```python
 import numpy as np
-from pros import sketch
-
-X = np.random.default_rng(0).random((5_000, 50))
-result = sketch(X, n=500, seed=0)
-
-indices = result.indices
-X_sketch = X[indices]
-print(result.timings)
-```
-
-`result.indices` is a sorted, unique `int64` array of length `n`. By default,
-PROS uses k-means partitioning, water-filling allocation, an oversampling ratio
-of `r=10.0`, and global farthest-first refinement. Pass an explicit `seed` to
-make a stochastic configuration reproducible.
-
-To discover the available knobs from Python, use the built-in help tools and
-the package option summary:
-
-```python
-import inspect
 import pros
 
-help(pros.sketch)
-print(inspect.signature(pros.sketch))
+X = np.random.default_rng(0).normal(size=(100_000, 30))   # rows to sketch
 
-pros.options()
-pros.options("partitioner")
+res = pros.sketch(X, n=2_000, seed=0)
+res.indices            # 2,000 sorted, unique row indices (0-based)
+X_sketch = X[res.indices]
 ```
 
-## Certification
-
-Set `certify=True` to compute the final covering radius, the candidate-pool
-radius, and bounds derived from a full-data farthest-first traversal:
+**AnnData / Scanpy** (sketch on an embedding such as PCA, not on counts):
 
 ```python
-result = sketch(X, n=500, seed=0, certify=True)
-
-print(result.radius)       # R(X, S): final covering radius
-print(result.rho)          # R(X, P): candidate-pool covering radius
-print(result.opt_lower)    # lower bound on the optimal n-centre radius
-print(result.ratio_upper)  # upper bound on R(X, S) / OPT_n(X)
+res = pros.sketch_adata(adata, n=5_000, use_rep="X_pca", seed=0)
+adata_sketch = adata[res.indices].copy()
 ```
 
-Certification performs additional full-data work and is not included in
-`result.timings["total"]`. Degenerate data may have `opt_lower == 0`; in that
-case a finite approximation-ratio bound is not defined.
+**Seurat:**
 
-For an existing set of indices, use `pros.certificate`. `pros.opt_bounds`,
-`pros.estimate_opt_scale`, and `pros.choose_r` are available for certificate
-and oversampling-ratio workflows.
+```r
+sub <- SketchPROS(obj, ncells = 5000)                     # uses the "pca" reduction
+obj <- SketchPROS(obj, ncells = 5000, output = "object")  # or mark cells in metadata
+```
 
-## AnnData
+**Check the quality** of a sketch: `certify=True` reports its covering radius
+and a proven upper bound on how far it is from the optimal sketch:
 
 ```python
-from pros import sketch_adata
-
-result = sketch_adata(adata, n=5_000, use_rep="X_pca", seed=0)
-subset = adata[result.indices].copy()
+res = pros.sketch(X, n=2_000, seed=0, certify=True)
+res.radius, res.ratio_upper
 ```
 
-`sketch_adata` also accepts an `.h5ad` path and reads it in backed mode before
-extracting the requested representation.
+## Choosing settings
 
-## Configuration
+The defaults are a good starting point. Every stage can be changed:
+
+| Stage | Argument | Choices (default first) |
+|---|---|---|
+| Partition | `partitioner`, `n_blocks` | `kmeans`, `pc_tree`, `random`, `none`; `"auto"` or a number |
+| Allocate | `allocator` | `water_filling`, `proportional`, `power`, `volume`, `uniform` |
+| Oversample | `r` | candidate pool of `r × n` rows; `10` |
+| Select locally | `selector` | `fft`, `scsampler_maximin`, `geosketch`, `random` |
+| Refine globally | `refiner` | `fft`, `scsampler_maximin`, `geosketch`, `maximin`, `local_swap`, `none` |
+| Keep proportions | `mix` | share of the sketch drawn uniformly; `0` |
+
+For example, scSampler accelerated by PROS:
 
 ```python
-result = sketch(
-    X,
-    n=1_000,
-    partitioner="kmeans",
-    n_blocks="auto",
-    allocator="water_filling",
-    r=10.0,
-    selector="fft",
-    refiner="fft",
-    seed=0,
-)
+pros.sketch(X, n=5_000, allocator="proportional",
+            selector="scsampler_maximin", refiner="scsampler_maximin")
 ```
 
-The `partitioner`, within-partition `selector`, `allocator`, and global
-`refiner` are modular. Run `pros.options()` to print every configurable
-category, or pass a category such as `pros.options("allocator")` to focus on
-one family. See [`docs/configuration.md`](docs/configuration.md) for the
-supported values and [`docs/theory.md`](docs/theory.md) for the covering
-objective and certificate definitions.
+`pros.options()` lists every value from Python. The guide to
+[choosing settings](https://leili-uchicago.github.io/PROS/docs/configuration/)
+explains each one, with recipes, and
+[evaluating a sketch](https://leili-uchicago.github.io/PROS/docs/evaluation/)
+covers the covering radius and the certificate.
 
-In the current source, `scsampler_maximin` is available for both `selector`
-and `refiner` and calls upstream scSampler. The `maximin` refiner is a separate
-PROS swap heuristic initialized by FFT. For all four FFT/scSampler
-combinations, use proportional allocation and see
-[`examples/05_compare_optimizers.py`](examples/05_compare_optimizers.py).
-The scSampler refiner is not included in the published `0.1.0` wheel; use the
-checkout and follow the upstream dependency and NumPy compatibility notes in
-[`docs/configuration.md`](docs/configuration.md).
+## Highlights
+
+From benchmarks on five real datasets (single-cell transcriptomics,
+cartography, text and network traffic) and a 9.7-million-cell PBMC atlas:
+
+- **8–57× faster** than global scSampler, the best-covering existing method,
+  with covering radii within 21%.
+- **About 11 minutes** to draw a 100,000-cell sketch from 9.7 million cells.
+- **2.7–5.0× enrichment** of rare immune populations over uniform sampling, in
+  each of 12 donors, without cell-type labels.
+
+Results from the accompanying manuscript, currently under review.
 
 ## Repository layout
 
-- `pros/`: installable library code.
-- `tests/`: automated package tests.
-- `examples/`: small runnable examples using synthetic data in `data/`.
-- `test_para/`: standalone parameter experiments and their generated outputs;
-  this reproduction material is intentionally not packaged with the library.
-- `docs/`: MkDocs source pages.
+| Folder | Contents |
+|---|---|
+| [`pros/`](https://github.com/LeiLi-Uchicago/PROS/tree/main/pros) | the Python package |
+| [`prosr/`](https://github.com/LeiLi-Uchicago/PROS/tree/main/prosr) | the R / Seurat wrapper |
+| [`docs/`](https://github.com/LeiLi-Uchicago/PROS/tree/main/docs) | documentation source ([online](https://leili-uchicago.github.io/PROS/docs/)) |
+| [`examples/`](https://github.com/LeiLi-Uchicago/PROS/tree/main/examples) | short runnable scripts |
+| [`tests/`](https://github.com/LeiLi-Uchicago/PROS/tree/main/tests) | automated tests |
+| [`homepage/`](https://github.com/LeiLi-Uchicago/PROS/tree/main/homepage) | the project website |
+| [`test_para/`](https://github.com/LeiLi-Uchicago/PROS/tree/main/test_para) | parameter experiments for the manuscript (not packaged) |
 
-Run the examples from the repository root after installation:
+To develop PROS:
 
 ```bash
-python examples/01_basic_numpy.py
-python examples/03_certification.py
+git clone https://github.com/LeiLi-Uchicago/PROS.git
+cd PROS
+python -m pip install -e ".[dev]"
+python -m pytest
 ```
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff) for software citation metadata.
+*Scalable data sketching through local oversampling and global refinement*
+is under review. Until it is published, please cite the software: PROS,
+https://github.com/LeiLi-Uchicago/PROS (metadata in
+[`CITATION.cff`](https://github.com/LeiLi-Uchicago/PROS/blob/main/CITATION.cff)).
 
 ## License
 
-PROS is distributed under the [MIT License](LICENSE).
-
-## Validated behavior and limits
-
-- Water-filling is fused with FFT and requires `selector="fft"`. Choose another
-  allocator to use random, scSampler or GeoSketch selection. Missing or broken scSampler
-  installations raise an error; no alternate algorithm is substituted.
-- `mix>0` currently requires `refiner="fft"` so reserved points are retained.
-  `refiner="none"` uniformly downsamples the candidate pool to `n` rows.
-- `certificate` computes the a posteriori ratio for any valid sketch. Its
-  `theory_bound` and `bound_slack` are NaN unless FFT refinement is explicitly
-  asserted; `sketch` sets this assertion only for unmixed FFT refinement.
-  Caches are tied to the exact data and sketch size. Floating-point results
-  are numerical bounds, not interval-arithmetic certificates.
-- Internal stage timings exclude input conversion, validation, AnnData I/O,
-  and certification. Measure an external wall clock for runtime comparisons.
-- `sketch_adata(..., return_adata=True, copy=False)` returns an in-memory view
-  without attaching metadata. Backed subset returns require `copy=True`.
-  Sparse `use_rep="X"` is rejected; supply a dense reduced embedding instead.
-- Distances use SciPy directly and nearest-center evaluation tiles both axes.
-  Full input and block copies still require memory proportional to `N*d`;
-  optional swap refiners may allocate much larger matrices.
-
-After installing development dependencies, run `python -m pytest`. Install
-`.[dev,adata]` to include the optional AnnData integration regression test.
+[MIT](https://github.com/LeiLi-Uchicago/PROS/blob/main/LICENSE)
