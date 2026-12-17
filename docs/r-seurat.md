@@ -27,7 +27,7 @@ cached environment by itself; later sessions reuse it, so you install once.
 
 ```text
 Python:        /Users/you/Library/Caches/org.R-project.R/R/reticulate/uv/cache/.../bin/python
-pros-sketch:   0.1.3
+pros-sketch:   0.1.4
 scsampler:     available
 geosketch:     available
 ```
