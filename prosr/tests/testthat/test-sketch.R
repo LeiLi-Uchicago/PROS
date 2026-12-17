@@ -112,3 +112,25 @@ test_that("pros_config reports the Python in use", {
   expect_true(any(grepl("pros-sketch", cfg)))
   expect_identical(out$pros_version, pros_version())
 })
+
+test_that("the full installation is the default and light can be chosen", {
+  expect_identical(prosr:::.pros_spec(extras = TRUE),
+                   c("pros-sketch[scsampler,geosketch]", "numpy<2.4"))
+  expect_identical(prosr:::.pros_spec(extras = FALSE), "pros-sketch")
+  expect_identical(formals(install_pros)$extras, TRUE)
+  withr::local_options(prosr.light = NULL)
+  withr::local_envvar(PROSR_LIGHT = "")
+  expect_false(prosr:::.light_requested())
+  withr::local_options(prosr.light = TRUE)
+  expect_true(prosr:::.light_requested())
+  withr::local_options(prosr.light = NULL)
+  withr::local_envvar(PROSR_LIGHT = "true")
+  expect_true(prosr:::.light_requested())
+})
+
+test_that("pros_config_light explains that a running Python cannot change", {
+  skip_if_no_pros()
+  expect_message(capture.output(out <- pros_config_light()),
+                 "already running")
+  expect_identical(out$pros_version, pros_version())
+})

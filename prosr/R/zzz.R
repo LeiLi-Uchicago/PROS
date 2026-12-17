@@ -28,9 +28,13 @@
   }
 
   # 2. With reticulate >= 1.41, declare the requirement so that reticulate
-  #    can provide pros-sketch automatically in an ephemeral environment.
+  #    can provide pros-sketch automatically in an ephemeral environment:
+  #    the full installation (with the scsampler and geosketch extras) by
+  #    default, or the light one if options(prosr.light = TRUE) or
+  #    PROSR_LIGHT=true was set. pros_config_light() can still switch to
+  #    the light installation before Python starts.
   if (.has_py_require()) {
-    try(.py_require("pros-sketch"), silent = TRUE)
+    try(.py_require(.pros_spec(extras = !.light_requested())), silent = TRUE)
   }
   invisible()
 }

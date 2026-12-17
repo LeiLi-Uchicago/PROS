@@ -10,17 +10,16 @@ pros_require_extras()
 Invisibly \code{TRUE} if the request was registered, otherwise \code{FALSE}.
 }
 \description{
-The \code{"scsampler_maximin"} and \code{"geosketch"} selectors and refiners call
-the upstream Python packages. With reticulate 1.41 or later, call this
-function at the start of an R session, before any sketching, and reticulate
-will provide them automatically. With an older reticulate, use
-\code{install_pros(extras = TRUE)} instead.
+Rarely needed: \code{\link[=pros_config]{pros_config()}} and plain \code{library(prosr)} already request
+the full installation, which includes them. Use this after choosing the
+light installation with \code{options(prosr.light = TRUE)} or \code{PROSR_LIGHT},
+to add them for one session. Call it before anything starts Python.
+With an older reticulate, use \code{\link[=install_pros]{install_pros()}} instead.
 }
 \examples{
 \dontrun{
+options(prosr.light = TRUE)
 library(prosr)
 pros_require_extras()
-SketchPROS(obj, 5000, allocator = "proportional",
-           selector = "scsampler_maximin", refiner = "scsampler_maximin")
 }
 }

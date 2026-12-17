@@ -220,12 +220,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
           <li>Install reticulate and prosr<div class="cmd"><div class="scroll"><code>install.packages(c("reticulate", "remotes"))
 remotes::install_github("LeiLi-Uchicago/PROS", subdir = "prosr")</code></div><button class="copy" data-copy="install.packages(c(&quot;reticulate&quot;, &quot;remotes&quot;))
 remotes::install_github(&quot;LeiLi-Uchicago/PROS&quot;, subdir = &quot;prosr&quot;)">Copy</button></div></li>
-          <li>Load prosr and check which Python it uses<div class="cmd"><div class="scroll"><code>library(prosr)
+          <li>Load prosr and set up Python (full installation, the default)<div class="cmd"><div class="scroll"><code>library(prosr)
 pros_config()</code></div><button class="copy" data-copy="library(prosr)
 pros_config()">Copy</button></div></li>
         </ol>
-        <div class="opt"><b>Older reticulate, or a fixed environment?</b> Run once, then restart R (add <code>extras = TRUE</code> for scSampler and GeoSketch; prosr keeps NumPy below 2.4 for you):<div class="cmd"><div class="scroll"><code>prosr::install_pros()</code></div><button class="copy" data-copy="prosr::install_pros()">Copy</button></div></div>
-      </div>
+        <p class="note">The first <code>pros_config()</code> takes a few minutes: reticulate downloads Python, <code>pros-sketch</code> and the optional <code>scsampler</code>, <code>geosketch</code> and <code>scanpy</code> packages into a cached environment (NumPy kept below 2.4 for scSampler). Later sessions reuse it.</p>
+        <div class="opt"><b>Light installation.</b> Only NumPy, SciPy and scikit-learn; quicker to set up, and every rule except scSampler and GeoSketch works. Call it right after <code>library(prosr)</code>, in a fresh R session:<div class="cmd"><div class="scroll"><code>library(prosr)
+pros_config_light()</code></div><button class="copy" data-copy="library(prosr)
+pros_config_light()">Copy</button></div></div>
+        <div class="opt"><b>Older reticulate, or a fixed environment?</b> Run once, then restart R (<code>extras = FALSE</code> for the light installation):<div class="cmd"><div class="scroll"><code>prosr::install_pros()</code></div><button class="copy" data-copy="prosr::install_pros()">Copy</button></div></div>
     </div>
   </div>
 </section>
@@ -3800,6 +3803,7 @@ res = pros.<span class="f">sketch_adata</span>(<span class="s">"atlas.h5ad"</spa
 <pre id="c-r"><span class="c"># remotes::install_github("LeiLi-Uchicago/PROS", subdir = "prosr")</span>
 <span class="f">library</span>(Seurat)
 <span class="f">library</span>(prosr)        <span class="c"># sets up Python automatically (reticulate &gt;= 1.41)</span>
+<span class="f">pros_config</span>()        <span class="c"># full installation; pros_config_light() for the light one</span>
 
 obj &lt;- <span class="f">RunPCA</span>(obj, npcs = <span class="s">50</span>)
 sub &lt;- <span class="f">SketchPROS</span>(obj, ncells = <span class="s">5000</span>)          <span class="c"># Seurat object of the sketch</span>
@@ -3809,8 +3813,7 @@ obj &lt;- <span class="f">SketchPROS</span>(obj, ncells = <span class="s">5000</
 <span class="f">table</span>(obj$pros_sketch)
 
 <span class="c"># Compare any two sketches in the same PCA space</span>
-<span class="f">CoveringRadius</span>(obj, <span class="f">SketchPROS</span>(obj, <span class="s">5000</span>, output = <span class="s">"cells"</span>))
-<span class="f">pros_config</span>()        <span class="c"># which Python is in use</span></pre>
+<span class="f">CoveringRadius</span>(obj, <span class="f">SketchPROS</span>(obj, <span class="s">5000</span>, output = <span class="s">"cells"</span>))</pre>
       </div>
     </div>
   </div>

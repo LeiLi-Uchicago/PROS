@@ -8,7 +8,7 @@ install_pros(
   envname = "r-pros",
   method = "auto",
   version = NULL,
-  extras = FALSE,
+  extras = TRUE,
   ...
 )
 }
@@ -20,11 +20,13 @@ install_pros(
 
 \item{version}{Optional version string, for example \code{"0.1.3"}.}
 
-\item{extras}{If \code{TRUE}, install \code{pros-sketch[scsampler,geosketch]}: the
-package's own optional dependencies for the \code{"scsampler_maximin"} and
-\code{"geosketch"} selectors and refiners (the upstream \code{scsampler} and
-\code{geosketch} packages, and \code{scanpy}, which \code{scsampler} needs). NumPy is
-kept below 2.4, which the current \code{scsampler} release needs.}
+\item{extras}{If \code{TRUE} (the default), install
+\code{pros-sketch[scsampler,geosketch]}: the package's own optional
+dependencies for the \code{"scsampler_maximin"} and \code{"geosketch"} selectors
+and refiners (the upstream \code{scsampler} and \code{geosketch} packages, and
+\code{scanpy}, which \code{scsampler} needs), with NumPy kept below 2.4, which the
+current \code{scsampler} release needs. Use \code{extras = FALSE} for the light
+installation (NumPy, SciPy and scikit-learn only).}
 
 \item{...}{Further arguments passed to \code{\link[reticulate:py_install]{reticulate::py_install()}}.}
 }
@@ -34,22 +36,23 @@ Invisibly, the result of \code{\link[reticulate:py_install]{reticulate::py_insta
 \description{
 Most users do not need this function: with reticulate 1.41 or later,
 prosr declares its Python requirement when loaded and reticulate installs
-\code{pros-sketch} automatically the first time it is used. Use
-\code{install_pros()} with an older reticulate, or to keep a fixed,
+\code{pros-sketch} automatically the first time it is used (see \code{\link[=pros_config]{pros_config()}}).
+Use \code{install_pros()} with an older reticulate, or to keep a fixed,
 reusable environment.
 }
 \details{
-By default \code{pros-sketch} is installed into a Python environment named
+By default the full installation is made: \code{pros-sketch} with its
+\code{scsampler} and \code{geosketch} extras, in a Python environment named
 \code{"r-pros"}, created if needed. prosr uses that environment automatically in
 later R sessions, unless another Python has been chosen first (for example
 with \code{RETICULATE_PYTHON}).
 }
 \examples{
 \dontrun{
-install_pros()
-install_pros(extras = TRUE)  # to use scSampler or GeoSketch rules
+install_pros()                 # full installation
+install_pros(extras = FALSE)   # light installation
 }
 }
 \seealso{
-\code{\link[=pros_require_extras]{pros_require_extras()}}, \code{\link[=pros_config]{pros_config()}}
+\code{\link[=pros_config]{pros_config()}}, \code{\link[=pros_config_light]{pros_config_light()}}
 }

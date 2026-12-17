@@ -16,18 +16,35 @@ install.packages("reticulate")   # 1.41 or later recommended
 remotes::install_github("LeiLi-Uchicago/PROS", subdir = "prosr")
 ```
 
-That is all. **With reticulate 1.41 or later, there is no Python setup to
-do**: prosr declares that it needs `pros-sketch`, and the first time you
-sketch, reticulate downloads Python and the package into a cached environment
-by itself (this takes a minute once; later sessions reuse it).
-
-To use the scSampler or GeoSketch selection rules as well, call this at the
-start of the session, before sketching:
+Then, in R:
 
 ```r
 library(prosr)
-pros_require_extras()
+pros_config()
 ```
+
+**With reticulate 1.41 or later, there is no Python setup to do.** The first
+time Python starts, reticulate downloads Python and the packages into a
+cached environment by itself; later sessions reuse it. `pros_config()` starts
+Python and shows what is installed.
+
+### Full or light installation
+
+| | Full (default) | Light |
+|---|---|---|
+| How | `library(prosr)` then `pros_config()`, or just start sketching | `library(prosr)` then `pros_config_light()` |
+| Python packages | `pros-sketch` with NumPy, SciPy, scikit-learn, plus `scsampler`, `geosketch` and `scanpy` | `pros-sketch` with NumPy, SciPy, scikit-learn only |
+| First setup | a few minutes | about a minute |
+| Selection rules | all, including `"scsampler_maximin"` and `"geosketch"` | all except `"scsampler_maximin"` and `"geosketch"` (the defaults work) |
+
+The choice is made when Python starts, once per R session, so call
+`pros_config_light()` **right after** `library(prosr)`, before anything else
+uses Python. To switch, restart R. To use the light installation every time,
+put `options(prosr.light = TRUE)` in your `.Rprofile` (or set the environment
+variable `PROSR_LIGHT=true`).
+
+In the full installation, NumPy is kept below 2.4, because the current
+`scsampler` release (1.0.2) does not run with NumPy 2.4 or later.
 
 ### Older reticulate, or a fixed environment
 
@@ -35,11 +52,12 @@ With reticulate older than 1.41, or if you prefer a permanent environment,
 run once:
 
 ```r
-prosr::install_pros()               # or install_pros(extras = TRUE)
+prosr::install_pros()                  # full installation
+prosr::install_pros(extras = FALSE)    # light installation
 ```
 
-This creates a Python environment named `r-pros` with `pros-sketch` in it.
-Restart R; from then on prosr uses `r-pros` automatically.
+This creates a Python environment named `r-pros`. Restart R; from then on
+prosr uses `r-pros` automatically.
 
 ### Which Python is used?
 
@@ -48,7 +66,9 @@ prosr::pros_config()
 ```
 
 shows the Python that prosr is using and whether `pros-sketch`, `scsampler`
-and `geosketch` are found in it.
+and `geosketch` are found in it (for a Python you chose yourself, or `r-pros`,
+both `pros_config()` and `pros_config_light()` only report; they change
+nothing).
 
 prosr chooses, in this order: the Python you selected yourself
 (`RETICULATE_PYTHON`, or `reticulate::use_virtualenv()` /
@@ -61,6 +81,9 @@ environment that reticulate provides automatically.
 - **"pros-sketch was not found"**: another package in the same R session
   probably started a different Python first. Restart R and load prosr before
   other Python-based tools, or run `install_pros()` and restart.
+- **`scsampler: not found` or "requires a working scsampler"**: this R
+  session uses the light installation. Restart R and run
+  `library(prosr); pros_config()`.
 - **"incompatible NumPy binary version"**: update reticulate
   (`install.packages("reticulate")`); NumPy 2 needs a recent reticulate.
 

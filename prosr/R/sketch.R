@@ -116,10 +116,10 @@ pros_sketch <- function(X, n,
     error = function(e) {
       msg <- conditionMessage(e)
       if (grepl("requires a working (scsampler|geosketch)", msg)) {
-        stop(msg, "\nThe scSampler and GeoSketch rules need extra Python ",
-             "packages: restart R and run prosr::pros_require_extras() before ",
-             "sketching, or run prosr::install_pros(extras = TRUE).",
-             call. = FALSE)
+        stop(msg, "\nThe scSampler and GeoSketch rules need the full ",
+             "installation. Restart R and run library(prosr); pros_config() ",
+             "(not pros_config_light()), or run prosr::install_pros() and ",
+             "restart R.", call. = FALSE)
       }
       stop(e)
     })

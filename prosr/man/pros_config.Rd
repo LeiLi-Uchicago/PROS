@@ -2,15 +2,55 @@
 % Please edit documentation in R/python.R
 \name{pros_config}
 \alias{pros_config}
-\title{Show which Python environment prosr uses}
+\alias{pros_config_light}
+\title{Set up and check the Python environment that prosr uses}
 \usage{
 pros_config()
+
+pros_config_light()
 }
 \value{
 Invisibly, a list with \code{python}, \code{pros_version} and \code{extras}
 (a logical vector).
 }
 \description{
-Prints the Python executable that reticulate has selected, and whether
-\code{pros-sketch} and the optional upstream packages can be loaded from it.
+With reticulate 1.41 or later, prosr asks reticulate for the \strong{full
+installation} when it is loaded: \code{pros-sketch} with the optional
+\code{scsampler} and \code{geosketch} packages (and \code{scanpy}, which \code{scsampler}
+needs), with NumPy kept below 2.4. reticulate downloads them into a cached
+environment the first time Python starts in an R session: this takes a few
+minutes once, and later sessions reuse the cache.
+}
+\details{
+\code{pros_config()} starts Python (installing it if needed) and prints the
+Python executable in use and whether \code{pros-sketch} and the optional
+packages can be loaded from it.
+
+\code{pros_config_light()} does the same with the \strong{light installation}:
+\code{pros-sketch} with only NumPy, SciPy and scikit-learn. It is quicker to
+install, and all default settings of PROS work with it; only the
+\code{"scsampler_maximin"} and \code{"geosketch"} selectors and refiners need the
+full installation. Call it right after \code{library(prosr)}, before anything
+else starts Python in the R session. To choose the light installation
+every time, set \code{options(prosr.light = TRUE)} (for example in
+\code{.Rprofile}), or the environment variable \code{PROSR_LIGHT=true}, before
+\code{library(prosr)}.
+
+A Python that you chose yourself (\code{RETICULATE_PYTHON},
+\code{reticulate::use_virtualenv()} or \code{use_condaenv()}), or the \code{r-pros}
+environment made by \code{\link[=install_pros]{install_pros()}}, is used as it is: these functions
+then only report on it.
+}
+\examples{
+\dontrun{
+library(prosr)
+pros_config()          # full installation (default)
+
+# or, in a new R session:
+library(prosr)
+pros_config_light()    # light installation
+}
+}
+\seealso{
+\code{\link[=install_pros]{install_pros()}}
 }
