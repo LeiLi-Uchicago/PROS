@@ -2,6 +2,8 @@ site_name: PROS
 site_description: Partitioned and Refined Oversampling Sketches
 site_url: https://leili-uchicago.github.io/PROS/docs/
 repo_url: https://github.com/LeiLi-Uchicago/PROS
+repo_name: LeiLi-Uchicago/PROS
+edit_uri: edit/main/docs/
 theme:
   name: material
   logo: assets/pros-logo.png
@@ -21,16 +23,52 @@ theme:
         name: Switch to light mode
   features:
     - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.highlight
+    - search.suggest
     - content.code.copy
+    - content.tabs.link
 extra_css:
   - stylesheets/extra.css
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
 nav:
   - Home: index.md
-  - Installation: installation.md
-  - Quickstart: quickstart.md
-  - Configuration: configuration.md
-  - Theory: theory.md
-  - API: api.md
-  - Examples: examples.md
+  - Getting started:
+      - Installation: installation.md
+      - Quickstart (Python): quickstart.md
+      - R and Seurat: r-seurat.md
+  - User guide:
+      - Choosing settings: configuration.md
+      - Evaluating a sketch: evaluation.md
+      - Examples: examples.md
+      - FAQ and troubleshooting: faq.md
+  - Background:
+      - How PROS works: theory.md
+  - Reference:
+      - Python API: api.md
   - Project home: https://leili-uchicago.github.io/PROS/
-
